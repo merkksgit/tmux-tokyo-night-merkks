@@ -33,6 +33,7 @@ tmux set-option -g status-right-length 100
 
 tmux set-window-option -g window-status-activity-style "$window_with_activity_style"
 tmux set-window-option -g window-status-bell-style "${window_status_bell_style}"
+tmux set-window-option -g window-status-current-style "default"
 
 # message styling
 tmux set-option -g message-style "bg=${PALLETE[red]},fg=${PALLETE[bg_dark]},fill=${PALLETE[red]}"
