@@ -86,8 +86,8 @@ Lists every open tmux session by name. The session you are attached to is highli
 
 ```tmux
 set -g @theme_plugin_sessions_icon " "
-set -g @theme_plugin_sessions_current_color "green"   # palette color name
-set -g @theme_plugin_sessions_inactive_color "dark5"  # palette color name
+set -g @theme_plugin_sessions_current_color "blue"    # palette color name
+set -g @theme_plugin_sessions_inactive_color "comment" # palette color name
 set -g @theme_plugin_sessions_separator " "
 ```
 

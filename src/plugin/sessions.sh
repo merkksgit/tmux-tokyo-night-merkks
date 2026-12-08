@@ -14,8 +14,8 @@ plugin_sessions_accent_color=$(get_tmux_option "@theme_plugin_sessions_accent_co
 plugin_sessions_accent_color_icon=$(get_tmux_option "@theme_plugin_sessions_accent_color_icon" "bg_highlight")
 
 # Palette color names for the current session and the other sessions
-plugin_sessions_current_color=$(get_tmux_option "@theme_plugin_sessions_current_color" "green")
-plugin_sessions_inactive_color=$(get_tmux_option "@theme_plugin_sessions_inactive_color" "dark5")
+plugin_sessions_current_color=$(get_tmux_option "@theme_plugin_sessions_current_color" "blue")
+plugin_sessions_inactive_color=$(get_tmux_option "@theme_plugin_sessions_inactive_color" "comment")
 plugin_sessions_separator=$(get_tmux_option "@theme_plugin_sessions_separator" " ")
 
 function load_plugin() {
