@@ -82,13 +82,19 @@ set -g @theme_plugins "sessions,datetime"
 
 ### Sessions
 
-Lists every open tmux session by name. The session you are attached to is highlighted.
+Lists every open tmux session by name, in session index order. The session you are
+attached to is highlighted, and the list is hidden when only one session exists.
+
+`prefix + (` and `prefix + )` are rebound to cycle sessions in the same order as the
+status bar. Set `@theme_plugin_sessions_bind_keys` to `false` to keep tmux's default
+(alphabetical) behaviour.
 
 ```tmux
 set -g @theme_plugin_sessions_icon " "
 set -g @theme_plugin_sessions_current_color "blue"    # palette color name
 set -g @theme_plugin_sessions_inactive_color "comment" # palette color name
 set -g @theme_plugin_sessions_separator " "
+set -g @theme_plugin_sessions_bind_keys "true"
 ```
 
 ### Datetime

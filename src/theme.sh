@@ -148,6 +148,12 @@ if [ "$theme_disable_plugins" -ne 1 ]; then
                     tmux set-hook -g "${hook}[4471]" "run-shell -b '\"${plugin_script_path}\" update'"
                 done
                 "$plugin_script_path" update
+
+                # Make prefix + ( / ) cycle sessions in the same order as the status bar
+                if [ "$(get_tmux_option "@theme_plugin_sessions_bind_keys" "true")" == "true" ]; then
+                    tmux bind-key "(" run-shell "\"${plugin_script_path}\" prev '#{client_name}' '#{session_id}'"
+                    tmux bind-key ")" run-shell "\"${plugin_script_path}\" next '#{client_name}' '#{session_id}'"
+                fi
             fi
 
             tmux set-option -ga status-right "$plugin_output_string"

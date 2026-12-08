@@ -42,10 +42,38 @@ function load_plugin() {
     echo "#{E:@theme_plugin_sessions_list}"
 }
 
-if [ "${1:-}" == "update" ]; then
+# Switch a client to the next/previous session in index order (the order shown
+# in the status bar), wrapping around at either end.
+# Usage: sessions.sh next|prev <client_name> <current_session_id>
+function switch_session() {
+    local direction=$1 client=$2 current=${3#\$}
+    local ids=() i target
+
+    mapfile -t ids < <(tmux list-sessions -F '#{session_id}' | sed 's/^\$//' | sort -n)
+
+    for i in "${!ids[@]}"; do
+        if [ "${ids[$i]}" == "$current" ]; then
+            if [ "$direction" == "next" ]; then
+                target=${ids[$(((i + 1) % ${#ids[@]}))]}
+            else
+                target=${ids[$(((i - 1 + ${#ids[@]}) % ${#ids[@]}))]}
+            fi
+            tmux switch-client -c "$client" -t "\$${target}"
+            return
+        fi
+    done
+}
+
+case "${1:-}" in
+update)
     update_sessions_list
     exit 0
-fi
+    ;;
+next | prev)
+    switch_session "$1" "$2" "$3"
+    exit 0
+    ;;
+esac
 
 load_plugin
 
