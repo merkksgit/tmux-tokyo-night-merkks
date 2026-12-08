@@ -141,6 +141,13 @@ if [ "$theme_disable_plugins" -ne 1 ]; then
                 plugin_output_string="${plugin_output_string/"$plugin_execution_string"/$'\x01'}"
                 plugin_output_string="${plugin_output_string//,/#,}"
                 plugin_output_string="#{?#{==:#{S:x},x},,${plugin_output_string/$'\x01'/$plugin_execution_string}}"
+
+                # Rebuild the index-ordered session list whenever sessions change.
+                # The fixed hook index keeps reloads from adding duplicate hooks.
+                for hook in session-created session-closed session-renamed; do
+                    tmux set-hook -g "${hook}[4471]" "run-shell -b '\"${plugin_script_path}\" update'"
+                done
+                "$plugin_script_path" update
             fi
 
             tmux set-option -ga status-right "$plugin_output_string"

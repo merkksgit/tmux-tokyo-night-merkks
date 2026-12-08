@@ -18,13 +18,35 @@ plugin_sessions_current_color=$(get_tmux_option "@theme_plugin_sessions_current_
 plugin_sessions_inactive_color=$(get_tmux_option "@theme_plugin_sessions_inactive_color" "comment")
 plugin_sessions_separator=$(get_tmux_option "@theme_plugin_sessions_separator" " ")
 
-function load_plugin() {
-    local current="#[fg=${PALLETE[$plugin_sessions_current_color]}#,bold]#{session_name}#[nobold]"
-    local inactive="#[fg=${PALLETE[$plugin_sessions_inactive_color]}]#{session_name}"
+# tmux 3.2a's #{S:...} loop always sorts sessions by name, so the list is built
+# here in session index order and stored in an option. theme.sh registers hooks
+# that rerun this script with "update" whenever sessions are created, closed or
+# renamed. The current session is still picked per client when tmux draws the bar.
+function update_sessions_list() {
+    local current_color="${PALLETE[$plugin_sessions_current_color]}"
+    local inactive_color="${PALLETE[$plugin_sessions_inactive_color]}"
+    local list="" id name
 
-    # #{S:...} loops over every session, highlighting the one this client is attached to
-    echo "#{S:${plugin_sessions_separator}#{?#{==:#{session_name},#{client_session}},${current},${inactive}}}"
+    while IFS=' ' read -r id name; do
+        # Session ids look like $0, $1, ...; sort below uses the bare number
+        # Escape characters that are special in tmux formats
+        name="${name//#/##}"
+        name="${name//,/#,}"
+        list+="${plugin_sessions_separator}#{?#{==:\$${id},#{session_id}},#[fg=${current_color}#,bold]${name}#[nobold],#[fg=${inactive_color}]${name}}"
+    done < <(tmux list-sessions -F '#{session_id} #{session_name}' | sed 's/^\$//' | sort -n)
+
+    tmux set-option -g @theme_plugin_sessions_list "$list"
 }
+
+function load_plugin() {
+    echo "#{E:@theme_plugin_sessions_list}"
+}
+
+if [ "${1:-}" == "update" ]; then
+    update_sessions_list
+    exit 0
+fi
+
 load_plugin
 
 export plugin_sessions_icon plugin_sessions_accent_color plugin_sessions_accent_color_icon
