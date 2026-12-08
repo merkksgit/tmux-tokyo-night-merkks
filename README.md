@@ -72,6 +72,31 @@ Then reload tmux:
 tmux source-file ~/.tmux.conf
 ```
 
+## Plugins
+
+Plugins are shown on the right side of the status bar, in the order given:
+
+```tmux
+set -g @theme_plugins "sessions,datetime"
+```
+
+### Sessions
+
+Lists every open tmux session by name. The session you are attached to is highlighted.
+
+```tmux
+set -g @theme_plugin_sessions_icon " "
+set -g @theme_plugin_sessions_current_color "green"   # palette color name
+set -g @theme_plugin_sessions_inactive_color "dark5"  # palette color name
+set -g @theme_plugin_sessions_separator " "
+```
+
+### Datetime
+
+```tmux
+set -g @theme_plugin_datetime_format " %H:%M"
+```
+
 ## License
 
 See [LICENSE](LICENSE) file.

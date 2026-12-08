@@ -109,10 +109,11 @@ if [ "$theme_disable_plugins" -ne 1 ]; then
 
             plugin_output_string=""
 
-            # For datetime and battery, we run the plugin to get the content
+            # For datetime, sessions and battery, we run the plugin to get the content
+            # (a tmux format string that tmux expands on every refresh)
             # For battery, the content is actually a template that will be replaced when
             # running the script later
-            if [ "$plugin" == "datetime" ] || [ "$plugin" == "battery" ]; then
+            if [ "$plugin" == "datetime" ] || [ "$plugin" == "sessions" ] || [ "$plugin" == "battery" ]; then
                 plugin_output="#[fg=${PALLETE[white]},bg=${accent_color}]${plugin_execution_string}#[none]"
             else
                 plugin_output="#[fg=${PALLETE[white]},bg=${accent_color}]#($plugin_script_path)#[none]"
@@ -130,6 +131,16 @@ if [ "$theme_disable_plugins" -ne 1 ]; then
             # we can dynamically change the icon and accent colors
             if [ "$plugin" == "battery" ]; then
                 plugin_output_string="#($plugin_script_path \"$plugin_output_string\")"
+            fi
+
+            # For the sessions plugin, hide the whole segment when only one session exists.
+            # #{S:x} prints one "x" per session. Commas inside #[...] are escaped as #,
+            # so they are not taken as the conditional's separators; the session loop
+            # itself sits inside its own #{...} and needs no escaping.
+            if [ "$plugin" == "sessions" ]; then
+                plugin_output_string="${plugin_output_string/"$plugin_execution_string"/$'\x01'}"
+                plugin_output_string="${plugin_output_string//,/#,}"
+                plugin_output_string="#{?#{==:#{S:x},x},,${plugin_output_string/$'\x01'/$plugin_execution_string}}"
             fi
 
             tmux set-option -ga status-right "$plugin_output_string"
